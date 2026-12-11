@@ -1,0 +1,62 @@
+# copertura-ignora.txt — file presenti sul server che NON devono stare in server/ (usato da verifica-copertura.sh)
+# Una regola per riga: un percorso o un glob di bash (* ? [..]). Dopo il # il motivo.
+# Regola generale: qui solo file dei PACCHETTI. Le modifiche ai file dei pacchetti (conffile)
+# non si vedono da qui: le elenca raccogli-file-root.sh (dpkg --verify, righe "c").
+
+/etc/aide/aide.conf.d/[0-9][0-9]_aide_*        # regole standard del pacchetto aide (la nostra è 99_aide_krasty, in server/)
+/etc/aide/aide.conf.d/30_inn2_vars              # pacchetto aide
+/etc/apache2/conf-available/charset.conf        # pacchetto apache2
+/etc/apache2/conf-available/javascript-common.conf  # pacchetto javascript-common
+/etc/apache2/conf-available/localized-error-pages.conf  # pacchetto apache2
+/etc/apache2/conf-available/other-vhosts-access-log.conf  # pacchetto apache2
+/etc/apache2/conf-available/php8.5-fpm.conf     # pacchetto php8.5-fpm
+/etc/apache2/conf-available/security.conf       # pacchetto apache2 (conffile: eventuali modifiche -> dpkg --verify)
+/etc/apache2/conf-available/serve-cgi-bin.conf  # pacchetto apache2
+/etc/apache2/sites-available/000-default.conf   # pacchetto apache2 (sito non attivo)
+/etc/apache2/sites-available/default-ssl.conf   # pacchetto apache2 (sito non attivo)
+/etc/cron.d/.placeholder                        # pacchetto cron
+/etc/cron.d/e2scrub_all                         # pacchetto e2fsprogs
+/etc/cron.d/php                                 # pacchetto php-common
+/etc/default/*                                  # pacchetti (conffile); i NOSTRI cambi: apport -> promemoria raccogli-file-root, aide -> già in server/
+/etc/logrotate.d/[!k]*                          # pacchetti (la nostra è /etc/logrotate.d/krasty, in server/)
+/etc/mysql/mariadb.conf.d/50-*                  # pacchetto mariadb
+/etc/mysql/mariadb.conf.d/60-galera.cnf         # pacchetto mariadb
+/etc/mysql/mariadb.conf.d/provider_*            # pacchetti mariadb-plugin-provider-*
+/etc/ssh/sshd_config.d/50-cloud-init.conf       # creato dall'installer (cloud-init)
+/etc/sudoers.d/README                           # pacchetto sudo
+/etc/sysctl.d/README.sysctl                     # pacchetto procps
+/etc/systemd/system/snap*                       # unità generate da snapd
+/usr/share/pam-configs/capability               # pacchetto libpam-cap
+/usr/share/pam-configs/mkhomedir                # pacchetto libpam-runtime
+/usr/share/pam-configs/pwquality                # pacchetto libpam-pwquality
+/usr/share/pam-configs/systemd                  # pacchetto libpam-systemd
+/usr/share/pam-configs/tmpdir                   # pacchetto libpam-tmpdir
+/usr/share/pam-configs/unix                     # pacchetto libpam-runtime
+
+# 24/11/2026 notte: Fail2Ban, Dropbear, cloudflared, UFW
+/etc/fail2ban/fail2ban.conf                     # pacchetto fail2ban
+/etc/fail2ban/jail.conf                         # pacchetto fail2ban (la nostra è jail.local, in server/)
+/etc/fail2ban/paths-*.conf                      # pacchetto fail2ban
+/etc/fail2ban/jail.d/defaults-debian.conf       # pacchetto fail2ban
+/etc/fail2ban/action.d/*                        # pacchetto (la nostra telegram.conf è in server/: i file in server/ non arrivano qui)
+/etc/fail2ban/filter.d/*                        # pacchetto (il nostro nextcloud.conf è in server/)
+/etc/dropbear/initramfs/dropbear_*              # CHIAVI HOST PRIVATE di Dropbear: MAI in git (anche le .pub: rivelano l'impronta)
+/etc/dropbear/initramfs/authorized_keys         # chiave pubblica di accesso: rivela l'impronta, root 600: resta fuori
+/etc/cloudflared/*.json                         # CREDENZIALE del tunnel: MAI in git
+/etc/ufw/after*                                 # pacchetto ufw
+/etc/ufw/before*                                # pacchetto ufw
+/etc/ufw/ufw.conf                               # pacchetto ufw (conffile: eventuali modifiche -> dpkg --verify)
+/etc/ufw/user.rules                             # regole: si raccolgono con raccogli-file-root.sh (root 640)
+/etc/ufw/user6.rules                            # idem
+/etc/ufw/applications.d/*                       # profili applicazioni dei pacchetti (openssh-server, apache2-utils)
+
+# Conffile modificati che NON vanno in server/
+/etc/redis/redis.conf                           # contiene la password di Redis (requirepass): MAI in git
+
+# 26/11/2026: energia
+/etc/UPower/UPower.conf.d/README.md               # pacchetto upower
+/etc/modprobe.d/amd64-microcode-blacklist.conf  # pacchetto amd64-microcode
+/etc/modprobe.d/intel-microcode-blacklist.conf  # pacchetto intel-microcode
+/etc/modprobe.d/mdadm.conf                      # pacchetto mdadm
+/etc/modprobe.d/blacklist*.conf                 # pacchetto kmod (blacklist, -ath_pci, -firewire, -framebuffer, -rare-network)
+/etc/modprobe.d/iwlwifi.conf                    # pacchetto kmod

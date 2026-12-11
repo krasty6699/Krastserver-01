@@ -1,0 +1,18 @@
+# ES: Unidad base de cloudflared (creada por 'cloudflared service install'); el aislamiento está en el drop-in hardening.conf.
+# EN: Base cloudflared unit (created by 'cloudflared service install'); the sandboxing is in the hardening.conf drop-in.
+# IT: Unità base di cloudflared (creata da 'cloudflared service install'); la sandbox sta nel drop-in hardening.conf.
+# ----------------------------------------------------------------------
+[Unit]
+Description=Cloudflare Tunnel client
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+TimeoutStartSec=15
+Type=notify
+ExecStart=/usr/bin/cloudflared --no-autoupdate --protocol http2 --config /etc/cloudflared/config.yml tunnel run
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

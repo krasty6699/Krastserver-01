@@ -1,0 +1,20 @@
+#!/bin/bash
+# ES: Cliente del acceso de solo lectura en el PC de administración. Existe para poder autorizar a un asistente de IA SOLO este comando:
+# ES: ssh acepta opciones incluso después del host (por ejemplo -o ProxyCommand=...), que ejecutarían órdenes en el PC local.
+# EN: Client for the read-only access on the admin PC. It exists so that an AI assistant can be allowed to run ONLY this command:
+# EN: ssh accepts options even after the host (e.g. -o ProxyCommand=...), which would run commands on the local PC.
+# IT: Client dell'accesso di sola lettura sul PC di amministrazione. Esiste per autorizzare un assistente IA a usare SOLO questo comando:
+# IT: ssh accetta opzioni anche dopo l'host (ad esempio -o ProxyCommand=...), che eseguirebbero comandi sul PC locale.
+# ----------------------------------------------------------------------
+# kro — accesso di SOLA LETTURA a krastserver-01 (utente krasty-ro, forced command sul server). 24/11/2026
+# Esiste per poter mettere in allowlist di Claude Code SOLO "kro", e non "ssh krasty-ro ...":
+# ssh legge opzioni anche DOPO il nome host (es. -o ProxyCommand=... eseguirebbe comandi su KrasDebi).
+# Qui: stesso filtro caratteri del server, poi "ssh -- krasty-ro" (dopo -- niente più opzioni).
+# Uso: kro help | kro stato | kro log /home/krasty/punto1/area/file.log 50 | ...
+set -euo pipefail
+CMD="$*"
+[ -n "$CMD" ] || CMD=help
+CHARS_OK='^[A-Za-z0-9 ._/@:=+,-]{1,400}$'
+[[ $CMD =~ $CHARS_OK ]] || { echo "kro: caratteri non ammessi (solo lettere, cifre, spazio . _ / @ : = + , -)" >&2; exit 126; }
+[[ $CMD == -* ]] && { echo "kro: il comando non può iniziare con -" >&2; exit 126; }
+exec /usr/bin/ssh -- krasty-ro "$CMD"

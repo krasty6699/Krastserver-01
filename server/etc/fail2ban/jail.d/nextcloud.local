@@ -1,0 +1,12 @@
+# ES: Jail de Nextcloud (intentos de acceso fallidos en el log de Nextcloud).
+# EN: Nextcloud jail (failed logins in the Nextcloud log).
+# IT: Jail di Nextcloud (accessi falliti nel log di Nextcloud).
+# ----------------------------------------------------------------------
+[nextcloud]
+enabled = true
+port = http,https
+filter = nextcloud
+logpath = /var/www/nextcloud/data/nextcloud.log
+maxretry = 5
+bantime = 1h
+findtime = 10m

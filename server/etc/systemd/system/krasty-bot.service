@@ -1,0 +1,68 @@
+# ES: Unidad systemd del bot con aislamiento estricto: sin capacidades, sistema de archivos de solo lectura, filtro de syscalls.
+# ES: El token llega por LoadCredential (nunca por variables de entorno). Puntuación de exposición de systemd: 1.4.
+# EN: The bot's systemd unit with strict sandboxing: no capabilities, read-only filesystem, syscall filter.
+# EN: The token arrives via LoadCredential (never via environment variables). systemd exposure score: 1.4.
+# IT: Unità systemd del bot con sandbox stretta: nessuna capability, filesystem in sola lettura, filtro delle syscall.
+# IT: Il token arriva con LoadCredential (mai da variabili d'ambiente). Punteggio di esposizione systemd: 1.4.
+# ----------------------------------------------------------------------
+# krasty-bot v2 (23/11/2026) - utente non privilegiato + sandbox systemd
+# Azioni privilegiate SOLO via unit krasty-backup-*.service autorizzate da polkit
+# (/etc/polkit-1/rules.d/50-krasty-bot.rules)
+[Unit]
+Description=Krasty Telegram Bot krastserver-01 (v2, non privilegiato)
+After=network-online.target
+Wants=network-online.target
+# Se crasha in loop: max 5 avvii in 10 minuti, poi systemd si ferma
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=krasty-bot
+Group=krasty-bot
+# -I = modalita' isolata: ignora PYTHON* dall'ambiente e la cartella corrente
+ExecStart=/usr/bin/python3 -I /usr/local/bin/krasty-bot.py
+Restart=on-failure
+RestartSec=15
+
+# --- Segreti: systemd copia il file (root 600) in una dir privata del servizio ---
+LoadCredential=bot.env:/etc/krasty-bot/bot.env
+
+# --- Niente privilegi, mai ---
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+
+# --- Filesystem: tutto in sola lettura, /home e /root invisibili ---
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+UMask=0077
+InaccessiblePaths=-/etc/krasty-bot -/etc/krasty-secrets -/var/backups -/var/www
+
+# --- Kernel e sistema ---
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+
+# --- Rete: solo IPv4/IPv6 (Telegram) e socket UNIX (D-Bus/journal) ---
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# --- Syscall: solo quelle di un normale servizio ---
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

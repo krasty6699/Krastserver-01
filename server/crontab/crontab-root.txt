@@ -1,0 +1,9 @@
+# ES: Tareas programadas de root (salida de crontab -l): copias de seguridad, prueba de restauración mensual, estado del portfolio, vigilante.
+# EN: root's scheduled jobs (crontab -l output): backups, monthly restore test, portfolio status, watchdog.
+# IT: Lavori pianificati di root (output di crontab -l): backup, test di ripristino mensile, stato del portfolio, watchdog.
+# ----------------------------------------------------------------------
+0 3 * * * /usr/local/bin/backup-critico.sh >> /var/log/borg-critico.log 2>&1
+0 4 * * 2,5 /usr/local/bin/backup-completo.sh >> /var/log/borg-completo.log 2>&1
+0 5 * * 0 [ "$(date +\%d)" -le 7 ] && /usr/local/bin/restore-test.sh --full-check >> /var/log/restore-test-cron.log 2>&1
+* * * * * /usr/local/bin/krasty-status-gen.sh >/dev/null 2>&1
+*/5 * * * * /usr/local/bin/krasty-watchdog.sh >> /var/log/krasty-watchdog.log 2>&1

@@ -1,0 +1,7 @@
+# ES: MariaDB: LOAD DATA LOCAL INFILE desactivado (Nextcloud no lo usa; permitiría leer archivos del cliente desde SQL).
+# EN: MariaDB: LOAD DATA LOCAL INFILE disabled (Nextcloud does not use it; it would allow reading client files via SQL).
+# IT: MariaDB: LOAD DATA LOCAL INFILE disattivato (Nextcloud non lo usa; permetterebbe di leggere file del client via SQL).
+# ----------------------------------------------------------------------
+# 24/11/2026: Nextcloud non usa LOAD DATA LOCAL INFILE -> disattivato (lettura di file via SQL)
+[mysqld]
+local_infile = 0

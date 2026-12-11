@@ -1,0 +1,35 @@
+#!/bin/bash
+# ES: Hook de git que rechaza un commit si las líneas añadidas parecen contener un secreto (token, clave privada, contraseña, URL de BorgBase).
+# EN: Git hook that rejects a commit if the added lines look like a secret (token, private key, password, BorgBase URL).
+# IT: Hook di git che rifiuta un commit se le righe aggiunte sembrano contenere un segreto (token, chiave privata, password, URL BorgBase).
+# ----------------------------------------------------------------------
+# =====================================================================
+# pre-commit anti-segreti (Krastserver-01-Docs, già krastserver-docs, 23/11/2026)
+# Controlla SOLO le righe aggiunte in questo commit e lo rifiuta se trova
+# qualcosa che assomiglia a un segreto. Falso positivo? Correggi il testo
+# (meglio) oppure, solo se sei sicuro: git commit --no-verify
+# =====================================================================
+PATTERNS=(
+  '[0-9]{8,10}:[A-Za-z0-9_-]{35}'                               # token bot Telegram
+  'BEGIN [A-Z ]*PRIVATE KEY'                                     # chiavi private SSH/TLS
+  'nvapi-[A-Za-z0-9_-]{20,}'                                     # chiave NVIDIA NIM
+  # VAR=valore lungo (non conta se il valore e' un percorso /... o un'altra variabile $...)
+  '(PASSPHRASE|PASSWORD|TOKEN|SECRET|API_KEY)[A-Z_]*=["'"'"']?[^"'"'"' <$/][^"'"'"' <$]{7,}'
+  'ssh://[a-z0-9]+@[a-z0-9]+\.repo\.borgbase\.com'               # URL repo BorgBase
+)
+found=0
+added=$(git diff --cached -U0 --no-color | grep -E '^\+[^+]' || true)
+for p in "${PATTERNS[@]}"; do
+  # Esclusione: se il valore e' una chiamata di funzione (nome seguito da parentesi a fine riga),
+  # il segreto viene letto a runtime e non e' scritto nel file
+  if hits=$(printf '%s\n' "$added" | grep -nE -- "$p" | grep -vE '=[A-Za-z_][A-Za-z0-9_.]*\([^)]*\)[[:space:]]*(#.*)?$'); then
+    echo "pre-commit: possibile SEGRETO (pattern: $p)"
+    printf '%s\n' "$hits" | cut -c1-80 | sed 's/^/   /'
+    found=1
+  fi
+done
+if [ "$found" -eq 1 ]; then
+  echo "Commit RIFIUTATO. Togli il segreto dai file (git restore --staged <file> per toglierlo dal commit)."
+  exit 1
+fi
+exit 0

@@ -1,0 +1,21 @@
+# ES: Unidad systemd para lanzar la copia crítica bajo demanda (por ejemplo desde el bot de Telegram, autorizado por polkit).
+# EN: systemd unit to start the critical backup on demand (e.g. from the Telegram bot, authorized by polkit).
+# IT: Unità systemd per avviare il backup critico su richiesta (ad esempio dal bot Telegram, autorizzato da polkit).
+# ----------------------------------------------------------------------
+# Creata il 20261123-154546 - backup critico avviabile on-demand (es. da krasty-bot via polkit).
+# Il backup schedulato resta in cron: questa unit serve solo per i lanci manuali.
+[Unit]
+Description=Backup Borg CRITICO on-demand (krastserver-01)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Environment=HOME=/root
+ExecStart=/usr/local/bin/backup-critico.sh
+# Stesso log dei run da cron
+StandardOutput=append:/var/log/borg-critico.log
+StandardError=append:/var/log/borg-critico.log
+# Rete di sicurezza: un backup non dovrebbe mai durare cosi' tanto
+TimeoutStartSec=8h

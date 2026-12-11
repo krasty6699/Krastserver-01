@@ -1,0 +1,68 @@
+#!/bin/bash
+# ES: Lee el informe del control diario de AIDE y envía por Telegram un resumen breve, destacando solo las zonas sensibles.
+# EN: Reads the daily AIDE check report and sends a short Telegram summary, highlighting only the sensitive areas.
+# IT: Legge il report del controllo giornaliero di AIDE e manda su Telegram un riassunto breve, evidenziando solo le zone sensibili.
+# ----------------------------------------------------------------------
+# =====================================================================
+# aide-summary (krastserver-01, 23/11/2026) - sostituisce aide-check.sh
+# NON lancia AIDE: legge il report del controllo giornaliero di Ubuntu
+# (dailyaidecheck) e manda su Telegram un riassunto breve, con in evidenza
+# SOLO le zone sensibili. Avviato da systemd subito dopo dailyaidecheck.service
+# (drop-in OnSuccess=/OnFailure=).
+# Test:  AIDE_SUMMARY_DRYRUN=1 aide-summary /var/log/aide/<report>.log
+# =====================================================================
+set -uo pipefail
+
+REPORT="${1:-/var/log/aide/aide.log}"
+NOTIFY=/usr/local/bin/notify-telegram.sh
+DRYRUN="${AIDE_SUMMARY_DRYRUN:-0}"
+MAXLINES=20
+# 25/11/2026: sed -n "1,Np" invece di head -n N: head chiudeva la pipe prima della fine e printf scriveva "Broken pipe" nel journal
+# Zone sensibili: configurazione, eseguibili, avvio, cron, codice web
+SENSITIVE='^/(etc|root|boot|bin|sbin|usr/local|usr/bin|usr/sbin|usr/lib/systemd|var/spool/cron|var/www/nextcloud/(config|apps|[^/]+[.]php)|var/www/krast-dash|var/www/krasty-portfolio)(/|$)'
+
+send() {
+  if [ "$DRYRUN" = "1" ]; then printf '%s\n' "$1"; else "$NOTIFY" "$1" >/dev/null || echo "notifica fallita" >&2; fi
+}
+esc() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+
+if [ ! -r "$REPORT" ]; then
+  send "⚠️ <b>AIDE</b>: informe $REPORT no encontrado o ilegible"; exit 0
+fi
+
+AGE_H=$(( ($(date +%s) - $(stat -c %Y "$REPORT")) / 3600 ))
+WHEN=$(stat -c %y "$REPORT" | cut -c1-16)
+
+if grep -q "AIDE found NO differences" "$REPORT"; then
+  send "🛡️ <b>AIDE</b> $WHEN: ✅ ningún cambio respecto a la baseline"; exit 0
+fi
+if ! grep -q "AIDE found differences" "$REPORT"; then
+  send "⚠️ <b>AIDE</b> $WHEN: informe sin resultado (¿ha fallado el control?). Ver $REPORT"; exit 0
+fi
+
+num() { grep -m1 -E "^ +$1 entries:" "$REPORT" | awk '{print $NF}'; }
+ADD=$(num Added); REM=$(num Removed); CHG=$(num Changed)
+
+# Righe "X: /percorso" delle tre sezioni (prima dei dettagli)
+LIST=$(awk '/^Added entries:$/{s="A";next} /^Removed entries:$/{s="E";next}
+            /^Changed entries:$/{s="C";next} /^Detailed information/{exit}
+            s && /: \//{sub(/^[^:]*: /,""); print s, $0}' "$REPORT" \
+       | awk -v re="$SENSITIVE" '$2 ~ re')
+NSENS=$(printf '%s' "$LIST" | grep -c . || true)
+
+MSG="🛡️ <b>AIDE</b> $WHEN: ${ADD:-?} añadidos, ${REM:-?} eliminados, ${CHG:-?} cambiados"
+[ "$AGE_H" -gt 26 ] && MSG="$MSG
+⚠️ informe de hace ${AGE_H} h: ¿no se ejecuta el control diario?"
+if [ "$NSENS" -eq 0 ]; then
+  MSG="$MSG
+✅ ningún cambio en las zonas sensibles"
+else
+  MSG="$MSG
+🔎 <b>Zonas sensibles: $NSENS</b> (A añadido · E eliminado · C cambiado)
+<code>$(printf '%s\n' "$LIST" | sed -n "1,${MAXLINES}p" | esc)</code>"
+  [ "$NSENS" -gt "$MAXLINES" ] && MSG="$MSG
+…y otras $((NSENS - MAXLINES)) (informe: $REPORT)"
+  MSG="$MSG
+Si todos los cambios son tuyos: <code>sudo -i</code> y <code>aide-accept</code>"
+fi
+send "$MSG"

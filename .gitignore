@@ -1,0 +1,16 @@
+# Copias locales / local copies / copie locali
+*.bak
+*.bak-*
+*.log
+*.pdf
+
+# Nunca secretos / never secrets / mai segreti
+*.env
+*.pem
+*.key
+id_*
+.backup-secrets
+
+.sync_*
+.owncloudsync.log*
+.nextcloudsync.log*

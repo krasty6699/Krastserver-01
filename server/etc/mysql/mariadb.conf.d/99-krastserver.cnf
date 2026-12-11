@@ -1,0 +1,15 @@
+# ES: Ajuste de rendimiento de MariaDB para Nextcloud (buffer pool, logs, tablas temporales, conexiones).
+# EN: MariaDB performance tuning for Nextcloud (buffer pool, logs, temporary tables, connections).
+# IT: Tuning delle prestazioni di MariaDB per Nextcloud (buffer pool, log, tabelle temporanee, connessioni).
+# ----------------------------------------------------------------------
+[mysqld]
+innodb_buffer_pool_size = 4G
+innodb_buffer_pool_instances = 4
+innodb_log_file_size = 512M
+innodb_io_capacity = 2000
+innodb_io_capacity_max = 4000
+query_cache_type = 0
+query_cache_size = 0
+tmp_table_size = 128M
+max_heap_table_size = 128M
+max_connections = 200

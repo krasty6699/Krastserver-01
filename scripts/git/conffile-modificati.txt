@@ -1,0 +1,15 @@
+/etc/apache2/apache2.conf
+/etc/apache2/conf-available/security.conf
+/etc/apache2/ports.conf
+/etc/apache2/sites-available/000-default.conf
+/etc/audit/auditd.conf
+/etc/default/apport
+/etc/dropbear/initramfs/dropbear.conf
+/etc/issue
+/etc/issue.net
+/etc/php/8.5/fpm/pool.d/www.conf
+/etc/redis/redis.conf
+/etc/rkhunter.conf
+/etc/smartd.conf
+/etc/systemd/sleep.conf
+/etc/ufw/sysctl.conf

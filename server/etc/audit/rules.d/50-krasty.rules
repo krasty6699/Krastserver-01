@@ -1,0 +1,46 @@
+# ES: Reglas de auditd: quién y cuándo toca sudoers, usuarios, claves SSH, cron, systemd, scripts locales, secretos (también lectura),
+# ES: módulos del kernel y cada comando ejecutado como root por una persona. Búsqueda: ausearch -k <clave> -i
+# EN: auditd rules: who and when touches sudoers, users, SSH keys, cron, systemd, local scripts, secrets (reads too),
+# EN: kernel modules and every command run as root by a human. Search: ausearch -k <key> -i
+# IT: Regole auditd: chi e quando tocca sudoers, utenti, chiavi SSH, cron, systemd, script locali, segreti (anche in lettura),
+# IT: moduli del kernel e ogni comando eseguito come root da una persona. Ricerca: ausearch -k <chiave> -i
+# ----------------------------------------------------------------------
+## krastserver-01 (24/11/2026) - chi e quando tocca le cose che contano.
+## Cerca con: ausearch -k <chiave> -i      Riepiloghi: aureport -k --summary
+# -i: se un percorso non esiste, salta QUELLA regola e carica le altre (senza, auditctl si ferma al primo errore)
+-i
+# Privilegi e identita'
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d/ -p wa -k sudoers
+-w /etc/passwd -p wa -k identita
+-w /etc/shadow -p wa -k identita
+-w /etc/group -p wa -k identita
+-w /etc/gshadow -p wa -k identita
+-w /etc/polkit-1/rules.d/ -p wa -k polkit
+# SSH: configurazione e chiavi autorizzate
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d/ -p wa -k sshd
+-w /root/.ssh/ -p wa -k chiavi-ssh
+-w /home/krasty/.ssh/ -p wa -k chiavi-ssh
+# BREAKGLASS_USER non accede mai: si sorveglia tutta la home, cosi' si vede anche la CREAZIONE di .ssh/
+-w /home/BREAKGLASS_USER/ -p wa -k chiavi-ssh
+# Persistenza: cron, systemd, script locali
+-w /etc/crontab -p wa -k cron
+-w /etc/cron.d/ -p wa -k cron
+-w /var/spool/cron/ -p wa -k cron
+-w /etc/systemd/system/ -p wa -k systemd
+-w /usr/local/bin/ -p wa -k script-locali
+-w /usr/local/sbin/ -p wa -k script-locali
+# Segreti: anche la LETTURA (atteso: i backup ogni notte)
+-w /root/.backup-secrets -p rwa -k segreti
+-w /etc/krasty-bot/ -p rwa -k segreti
+-w /etc/cloudflared/ -p wa -k cloudflared
+-w /var/www/nextcloud/config/config.php -p wa -k nextcloud-config
+# Moduli del kernel
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k moduli-kernel
+# Comandi eseguiti come root da un UMANO (auid = utente che ha fatto login; cron/servizi esclusi)
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k comandi-root
+-a always,exit -F arch=b32 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k comandi-root
+# 24/11/2026: ogni comando eseguito dall'account di emergenza BREAKGLASS_USER (auid 1000), anche dopo sudo
+-a always,exit -F arch=b64 -S execve -F auid=1000 -k breakglass
+-a always,exit -F arch=b32 -S execve -F auid=1000 -k breakglass

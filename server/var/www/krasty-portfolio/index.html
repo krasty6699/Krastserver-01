@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Homelab endurecido y verificable: Nextcloud tras Cloudflare Tunnel, backups Borg 3-2-1, auditorías de integridad y casos reales documentados.">
+<meta name="theme-color" content="#1e2328">
+<!-- Anteprima quando il link viene condiviso (LinkedIn, WhatsApp, Telegram...) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nextkrasty">
+<meta property="og:title" content="nextkrasty — Hardened &amp; verifiable homelab">
+<meta property="og:description" content="Self-hosted server with no open web ports, encrypted 3-2-1 backups, integrity audits and a strict CSP. Junior SOC / Sysadmin portfolio.">
+<meta property="og:url" content="https://nextkrasty.xyz/portfolio/">
+<meta property="og:image" content="https://nextkrasty.xyz/portfolio/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="nextkrasty: hardened and verifiable self-hosted homelab">
+<meta name="twitter:card" content="summary_large_image">
+<title>nextkrasty, bitácora de un servidor</title>
+<link rel="icon" type="image/webp" href="/portfolio/favicon.webp">
+<link rel="preload" href="/portfolio/assets/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/portfolio/assets/site.css?v=20261129a">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="nav.skip">Ir al contenido</a>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="nextkrasty">nk<span>.</span></a>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#casos" data-i18n="b.nav.cases">Casos reales</a>
+    <a href="#metodo" data-i18n="b.nav.method">Método</a>
+    <a href="#verificabile" data-i18n="b.nav.proof">Pruebas</a>
+    <a href="#contatti" data-i18n="b.nav.contact">Contacto</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Idioma / Language / Lingua">
+    <button type="button" data-setlang="es" aria-pressed="true">ES</button>
+    <button type="button" data-setlang="en" aria-pressed="false">EN</button>
+    <button type="button" data-setlang="it" aria-pressed="false">IT</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="top">
+  <h1 data-i18n="b.hero.h1">Administro un servidor real expuesto a Internet y respaldo cada cambio con pruebas.</h1>
+  <p class="lead" data-i18n="b.hero.p">Profesional del turismo en reconversión hacia la seguridad informática, en busca de un primer puesto en un SOC o en administración de sistemas. Aprendo haciendo: cada cambio en mi servidor es planificado, probado, reversible y documentado.</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="#contatti" data-i18n="hero.cta1">Contáctame</a>
+    <a class="btn" href="/portfolio/assets/cv/cv-es.pdf" download="OWNER_NAME-CV-ES.pdf" data-i18n-href="cv.href" data-i18n-dl="cv.dl"><span data-i18n="b.cv">Descargar el CV (PDF)</span></a>
+  </div>
+</section>
+
+<!-- ========== STATO IN DIRETTA ========== -->
+<section class="estado" aria-labelledby="status-title">
+  <h2 id="status-title" data-i18n="b.status.title">Estado del servidor, ahora</h2>
+  <dl class="estado-datos">
+    <div><dt>Core</dt><dd><span class="status-value" id="st-core"><span class="muted">…</span></span> <span class="status-extra" id="st-extra"></span></dd></div>
+    <div><dt>Uptime</dt><dd class="status-value" id="st-uptime">…</dd></div>
+    <div><dt data-i18n="status.backup">Último backup</dt><dd class="status-value" id="st-backup">…</dd></div>
+    <div><dt data-i18n="status.bans">IP bloqueadas (Fail2Ban)</dt><dd class="status-value" id="st-bans">…</dd></div>
+  </dl>
+  <p class="note"><span class="status-time" id="st-time"></span> <span data-i18n="status.note">Datos generados cada minuto por un script en el servidor: sin IP, puertos ni versiones.</span></p>
+</section>
+
+<!-- ========== CASI REALI (la bitácora) ========== -->
+<section id="casos" aria-labelledby="h-cases">
+  <h2 id="h-cases" data-i18n="b.cases.title">Casos reales</h2>
+  <p class="intro" data-i18n="b.cases.intro">Problemas encontrados en mi propio servidor: cómo los descubrí y cómo comprobé el arreglo.</p>
+  <ol class="bitacora">
+    <li>
+      <time datetime="2026-11-25T19:00Z">25/11/2026 19:00</time>
+      <div class="entrada">
+        <h3 data-i18n="b.c1.h">Apagón: 4 h 20 min con el servidor a batería</h3>
+        <p data-i18n="b.c1.p">Se fue la luz en casa, router incluido. El servidor, un portátil, siguió en pie con su batería, y al reconstruir lo ocurrido desde los logs aparecieron dos fallos: el apagado automático estaba al 2 % en lugar del 10 %, y el servicio que vigila la batería no arrancaba hasta una hora después del encendido.</p>
+        <p class="prueba" data-i18n="b.c1.v">Prueba: cronología rehecha minuto a minuto desde los logs (enlace caído a las 19:00, túnel de vuelta él solo a las 23:24, ningún servicio reiniciado); apagado limpio al 10 % y avisos de Telegram en cola, probados con 6 simulaciones antes de instalarlos.</p>
+      </div>
+    </li>
+    <li>
+      <time datetime="2026-11-25T17:32Z">25/11/2026 17:32</time>
+      <div class="entrada">
+        <h3 data-i18n="b.c2.h">55 GB de copias sin cifrar, olvidados en un disco</h3>
+        <p data-i18n="b.c2.p">Revisando los discos de backup apareció un repositorio antiguo, de antes de activar el cifrado: una copia completa de los datos de la nube familiar, legible para cualquiera que se llevara el disco.</p>
+        <p class="prueba" data-i18n="b.c2.v">Prueba: el repositorio cifrado actual, verificado íntegro antes y después de borrar el viejo; el disco pasó de 142 a 87 GB usados.</p>
+      </div>
+    </li>
+    <li>
+      <time datetime="2026-11-24T07:30Z">24/11/2026 07:30</time>
+      <div class="entrada">
+        <h3 data-i18n="b.c3.h">Un hardening que solo existía en papel</h3>
+        <p data-i18n="b.c3.p">Dos protecciones del kernel estaban escritas en la configuración, pero en cada arranque otros dos servicios (el cortafuegos y el gestor de informes de fallos) volvían a desactivarlas. Ninguna herramienta lo señalaba: lo encontré leyendo el valor efectivo, no el archivo.</p>
+        <p class="prueba" data-i18n="b.c3.v">Prueba: corregido en el origen y comprobado tras un reinicio real: log_martians=1 y suid_dumpable=0.</p>
+      </div>
+    </li>
+    <li>
+      <time datetime="2026-11-24T06:49Z">24/11/2026 06:49</time>
+      <div class="entrada">
+        <h3 data-i18n="b.c4.h">Un panel antiguo expuesto a Internet</h3>
+        <p data-i18n="b.c4.p">Una página de pruebas publicaba datos internos, entre ellos la IP de casa. La encontré en una auditoría externa.</p>
+        <p class="prueba" data-i18n="b.c4.v">Prueba: cerrado el mismo día (403 desde fuera); más tarde también se retiró su configuración olvidada.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- ========== METODO ========== -->
+<section id="metodo" aria-labelledby="h-method">
+  <h2 id="h-method" data-i18n="b.method.title">Cómo trabajo</h2>
+  <ol class="metodo">
+    <li data-i18n="b.m1">Compruebo antes de tocar nada: el archivo es el que espero (sha256) y no hay nada en marcha.</li>
+    <li data-i18n="b.m2">Copia de seguridad con fecha y hora, y un script de vuelta atrás preparado.</li>
+    <li data-i18n="b.m3">Ensayo en seco: el script muestra lo que haría, sin hacerlo.</li>
+    <li data-i18n="b.m4">Aplico y verifico con medidas; si algo falla, vuelve atrás solo.</li>
+    <li data-i18n="b.m5">Lo documento y lo versiono en Git, con commits firmados.</li>
+  </ol>
+  <p class="intro" data-i18n="b.method.note">Y cuando un control dice que todo está bien, compruebo que sea capaz de ver un fallo real.</p>
+</section>
+
+<!-- ========== PROVE ========== -->
+<section id="verificabile" aria-labelledby="h-proof">
+  <h2 id="h-proof" data-i18n="b.proof.title">Pruebas que puedes comprobar tú</h2>
+  <dl class="pruebas">
+    <div>
+      <dt data-i18n="proof.h1">Cabeceras de seguridad</dt>
+      <dd><p data-i18n="proof.p1">Mozilla Observatory A+ (150/100, 12 de 12 pruebas). En Nextcloud: CSP con nonce y strict-dynamic, HSTS con preload, aislamiento COOP/COEP/CORP.</p>
+        <p class="links"><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=nextkrasty.xyz" target="_blank" rel="noopener">Observatory ↗</a> <a href="https://securityheaders.com/?q=nextkrasty.xyz&amp;followRedirects=on" target="_blank" rel="noopener">SecurityHeaders ↗</a></p></dd>
+    </div>
+    <div>
+      <dt data-i18n="b.pr2.h">Solo TLS moderno</dt>
+      <dd><p data-i18n="b.pr2.p">TLS 1.2 y 1.3; las versiones 1.0 y 1.1 se rechazan.</p>
+        <p class="links"><a href="https://www.ssllabs.com/ssltest/analyze.html?d=nextkrasty.xyz&amp;hideResults=on" target="_blank" rel="noopener">SSL Labs ↗</a></p></dd>
+    </div>
+    <div>
+      <dt data-i18n="b.pr3.h">La IP de casa no aparece</dt>
+      <dd><p data-i18n="b.pr3.p">El dominio solo resuelve a direcciones de Cloudflare: el servidor sale hacia ellas por un túnel y no tiene ningún puerto web abierto en el router.</p>
+        <p class="cmd-line"><code>dig +short nextkrasty.xyz</code></p>
+        <p class="links"><a href="https://www.cloudflare.com/ips/" target="_blank" rel="noopener">Cloudflare IP ranges ↗</a></p></dd>
+    </div>
+    <div>
+      <dt data-i18n="b.pr4.h">Protegido contra la suplantación por correo</dt>
+      <dd><p data-i18n="b.pr4.p">El dominio no envía correo y lo declara: SPF con -all y DMARC con p=reject, así que los servidores que aplican DMARC rechazan los mensajes falsos en su nombre.</p>
+        <p class="cmd-line"><code>dig +short TXT _dmarc.nextkrasty.xyz</code></p></dd>
+    </div>
+    <div>
+      <dt data-i18n="b.pr5.h">Contacto de seguridad y estado en vivo</dt>
+      <dd><p data-i18n="b.pr5.p">Un security.txt estándar (RFC 9116) para avisar de vulnerabilidades, y el JSON que alimenta el estado de arriba, generado cada minuto.</p>
+        <p class="links"><a href="/.well-known/security.txt" target="_blank" rel="noopener">security.txt ↗</a> <a href="/portfolio/api/status.json" target="_blank" rel="noopener">status.json ↗</a></p></dd>
+    </div>
+  </dl>
+</section>
+
+<!-- ========== ARCHITETTURA ========== -->
+<section id="architettura" aria-labelledby="h-arch">
+  <h2 id="h-arch" data-i18n="arch.title">Arquitectura</h2>
+  <p class="intro" data-i18n="arch.intro">Tres caminos separados: quien visita el sitio, quien lo administra y adónde van los datos de backup.</p>
+  <div class="arch">
+    <div class="lane">
+      <h3 data-i18n="arch.l1">Tráfico público</h3>
+      <ol class="flow">
+        <li><b data-i18n="arch.n.visitor">Visitante</b></li>
+        <li><b>Cloudflare Edge</b><small>TLS, WAF, rate limit</small></li>
+        <li><b data-i18n="arch.n.tunnel">Túnel saliente</b><small data-i18n="arch.n.tunnel.s">ningún puerto abierto</small></li>
+        <li class="srv"><b>Server</b><small data-i18n="arch.n.web">servidor web solo en localhost</small></li>
+      </ol>
+    </div>
+    <div class="lane">
+      <h3 data-i18n="arch.l2">Administración</h3>
+      <ol class="flow">
+        <li><b>Admin</b></li>
+        <li><b>WireGuard VPN</b><small data-i18n="arch.n.router">en el router MikroTik</small></li>
+        <li><b>SSH</b><small data-i18n="arch.n.ssh">solo claves, solo LAN/VPN</small></li>
+        <li class="srv"><b>Server</b><small data-i18n="arch.n.luks">desbloqueo LUKS remoto al arrancar</small></li>
+      </ol>
+    </div>
+    <div class="lane">
+      <h3 data-i18n="arch.l3">Backup</h3>
+      <ol class="flow">
+        <li class="srv"><b>Server</b><small data-i18n="arch.n.dump">dump de la BD + Borg cifrado</small></li>
+        <li><b data-i18n="arch.n.usb">Disco USB</b><small data-i18n="arch.n.usb.s">encendido solo durante el backup</small></li>
+        <li><b>BorgBase</b><small data-i18n="arch.n.offsite">copia off-site</small></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ========== STACK ========== -->
+<section id="stack" aria-labelledby="h-stack">
+  <h2 id="h-stack" data-i18n="b.stack.title">Lo que uso</h2>
+  <p class="intro" data-i18n="stack.intro">Tecnologías realmente en uso en el lab. Sin versiones ni puertos expuestos.</p>
+  <dl class="stack">
+    <div><dt>Ubuntu Server</dt><dd data-i18n="t.os">LTS, disco cifrado LUKS + LVM</dd></div>
+    <div><dt>Dropbear</dt><dd data-i18n="t.dropbear">desbloqueo LUKS remoto al arrancar</dd></div>
+    <div><dt>Apache + PHP-FPM</dt><dd data-i18n="t.web">servidor web solo en localhost</dd></div>
+    <div><dt>MariaDB + Redis</dt><dd data-i18n="t.data">base de datos y caché solo locales</dd></div>
+    <div><dt>Nextcloud</dt><dd data-i18n="t.nc">nube privada, 2FA obligatoria</dd></div>
+    <div><dt>Cloudflare</dt><dd data-i18n="t.cf">Tunnel, Access, WAF</dd></div>
+    <div><dt>WireGuard</dt><dd data-i18n="t.wg">VPN para la administración</dd></div>
+    <div><dt>MikroTik</dt><dd data-i18n="t.mt">router, firewall, DDNS</dd></div>
+    <div><dt>UFW + Fail2Ban</dt><dd data-i18n="t.fw">firewall, bloqueos automáticos</dd></div>
+    <div><dt>AIDE, rkhunter, Lynis</dt><dd data-i18n="t.audit">integridad y auditoría; Lynis 82/100 sin warnings</dd></div>
+    <div><dt>auditd</dt><dd data-i18n="t.auditd">registra comandos y archivos sensibles</dd></div>
+    <div><dt>Borg + BorgBase</dt><dd data-i18n="t.borg">backups cifrados 3-2-1: −95 % de espacio con la deduplicación (medido), restauración probada cada mes</dd></div>
+    <div><dt>Uptime Kuma</dt><dd data-i18n="t.kuma">monitorización, alertas Telegram</dd></div>
+    <div><dt>Telegram bot</dt><dd data-i18n="t.bot">estado y backups bajo demanda</dd></div>
+    <div><dt>Tapo P110</dt><dd data-i18n="t.tapo">enciende el disco solo para el backup</dd></div>
+    <div><dt>NVIDIA NIM</dt><dd data-i18n="t.nim">API LLM para el chat de abajo</dd></div>
+  </dl>
+</section>
+
+<!-- ========== CATTURE ========== -->
+<section id="evidence" aria-labelledby="h-evidence">
+  <h2 id="h-evidence" data-i18n="ev.title">Capturas reales</h2>
+  <p class="intro" data-i18n="ev.intro">Capturas del servidor, con los datos sensibles ocultos.</p>
+  <div class="capturas">
+    <figure>
+      <a href="/portfolio/assets/img/uptime-kuma.webp" target="_blank"><img src="/portfolio/assets/img/uptime-kuma.webp" alt="Uptime Kuma: 4 monitores activos, Nextcloud 99,93 % en las últimas 24 horas" width="1600" height="742" loading="lazy"></a>
+      <figcaption><b>Uptime Kuma.</b> <span data-i18n="ev.kuma">Monitores del sitio, de los routers y de SSH con alertas Telegram. Nombres de los monitores difuminados para no revelar la red interna.</span></figcaption>
+    </figure>
+    <figure>
+      <a href="/portfolio/assets/img/lynis-hardening.webp?v=20261129a" target="_blank"><img src="/portfolio/assets/img/lynis-hardening.webp?v=20261129a" alt="Lynis: hardening index 82" width="1600" height="919" loading="lazy"></a>
+      <figcaption><b>Lynis.</b> <span data-i18n="ev.lynis">Hardening index 82/100 sobre 277 pruebas, sin warnings.</span></figcaption>
+    </figure>
+    <figure>
+      <a href="/portfolio/assets/img/fail2ban-jails.webp" target="_blank"><img src="/portfolio/assets/img/fail2ban-jails.webp" alt="Fail2Ban: jail sshd con cero intentos fallidos" width="1600" height="919" loading="lazy"></a>
+      <figcaption><b>Fail2Ban.</b> <span data-i18n="ev.f2b">Cero intentos fallidos es el resultado esperado: SSH acepta solo claves y solo es accesible desde la LAN o la VPN.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ========== GITHUB ========== -->
+<section id="github" aria-labelledby="h-github">
+  <h2 id="h-github" data-i18n="gh.title">La infraestructura documentada como código</h2>
+  <p class="intro" data-i18n="gh.sub">Repositorio privado; se está preparando una versión pública depurada</p>
+  <ul class="lista">
+    <li data-i18n="gh.l1">Commits firmados con clave SSH, verificados por GitHub</li>
+    <li data-i18n="gh.l2">Hook pre-commit que rechaza tokens y claves privadas</li>
+    <li data-i18n="gh.l3">Copia de los archivos instalados en el servidor y control de deriva con sha256, mediante una cuenta de solo lectura</li>
+    <li data-i18n="gh.l4">Cada intervención tiene su script con backup, dry-run y rollback</li>
+  </ul>
+  <p><a class="btn" href="https://github.com/krasty6699" target="_blank" rel="noopener" data-i18n="gh.btn">Perfil de GitHub ↗</a></p>
+</section>
+
+<!-- ========== TERMINAL ========== -->
+<section aria-labelledby="h-term">
+  <h2 id="h-term" data-i18n="term.title">Terminal interactiva</h2>
+  <div class="term" id="terminal-window">
+    <div class="term-body" id="terminal-body">
+      <div class="term-output" id="terminal-output"></div>
+      <div class="term-input-line">
+        <span class="prompt">user@portfolio:~$</span>
+        <input id="terminal-input" class="term-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Command">
+      </div>
+    </div>
+  </div>
+  <p class="hint-line"><span data-i18n="term.try">Prueba:</span> <code>help</code> <code>whoami</code> <code>stack</code> <code>infra</code> <code>status</code> <code>security</code> <code>github</code> <code>contact</code></p>
+</section>
+
+<!-- ========== CHAT IA ========== -->
+<section aria-labelledby="h-chat">
+  <h2 id="h-chat" data-i18n="chat.title">Pregunta a mi IA</h2>
+  <p class="intro" data-i18n="chat.intro">Un asistente que conoce mi homelab y mis competencias. Usa un modelo a través de la API de NVIDIA NIM, protegido con límites de frecuencia: las respuestas pueden contener errores.</p>
+  <div class="chat">
+    <div class="chat-body" id="chat-body" aria-live="polite">
+      <div class="msg bot" id="chat-hello" data-i18n="chat.hello">¡Hola! Soy el asistente IA de Krasty. Pregúntame por sus competencias o por su homelab.</div>
+    </div>
+    <div class="chat-input-line">
+      <input type="text" id="chat-input" maxlength="500" autocomplete="off" data-i18n-ph="chat.ph" placeholder="Escribe un mensaje..." aria-label="Mensaje">
+      <button type="button" id="chat-send" data-i18n="chat.send">Enviar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CONTATTI ========== -->
+<section id="contatti" aria-labelledby="h-contact">
+  <h2 id="h-contact" data-i18n="contact.title">Contáctame</h2>
+  <form action="https://formsubmit.co/contact@nextkrasty.xyz" method="POST" class="form">
+    <input type="hidden" name="_subject" value="Nuovo contatto da nextkrasty.xyz">
+    <input type="hidden" name="_next" value="https://nextkrasty.xyz/portfolio/thanks.html">
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label><span data-i18n="contact.name">Nombre</span><input type="text" name="name" required maxlength="100" autocomplete="name"></label>
+    <label><span data-i18n="contact.email">Email</span><input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+    <label><span data-i18n="contact.msg">Mensaje</span><textarea name="message" required maxlength="5000"></textarea></label>
+    <button type="submit" class="btn btn-primary" data-i18n="contact.send">Enviar mensaje</button>
+  </form>
+  <p class="note"><span data-i18n="contact.direct">O escribe a</span> <span class="js-email"></span> <span data-i18n="contact.reply">y respondo en 24 horas</span></p>
+</section>
+
+</main>
+
+<footer class="footer">
+  <span>© 2026 nextkrasty.xyz</span>
+  <span data-i18n="footer.note">Self-hosted. Los detalles de la infraestructura no se divulgan</span>
+</footer>
+
+<script src="/portfolio/assets/i18n.js?v=20261129a" defer></script>
+<script src="/portfolio/assets/status.js?v=20261129a" defer></script>
+<script src="/portfolio/assets/terminal.js?v=20261129a" defer></script>
+<script src="/portfolio/assets/chat.js?v=20261129a" defer></script>
+</body>
+</html>

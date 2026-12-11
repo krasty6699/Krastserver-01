@@ -1,0 +1,15 @@
+# ES: Reglas del túnel de Cloudflare: qué nombre llega a qué servicio local; todo lo demás, 404. La credencial no está aquí.
+# EN: Cloudflare tunnel rules: which hostname reaches which local service; everything else, 404. The credential is not here.
+# IT: Regole del tunnel Cloudflare: quale nome arriva a quale servizio locale; tutto il resto, 404. La credenziale non sta qui.
+# ----------------------------------------------------------------------
+tunnel: TUNNEL_ID
+credentials-file: /etc/cloudflared/TUNNEL_ID.json
+
+ingress:
+  - hostname: nextkrasty.xyz
+    service: http://127.0.0.1:8080
+  - hostname: ssh.nextkrasty.xyz
+    service: ssh://localhost:SSH_PORT
+  - hostname: uptime.nextkrasty.xyz
+    service: http://localhost:3001
+  - service: http_status:404

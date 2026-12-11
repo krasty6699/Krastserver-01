@@ -1,0 +1,10 @@
+# ES: rkhunter usa los hashes registrados por dpkg: sin falsas alarmas tras apt upgrade; los cambios hechos FUERA de apt siguen visibles.
+# EN: rkhunter uses the hashes recorded by dpkg: no false alarms after apt upgrade; changes made OUTSIDE apt remain visible.
+# IT: rkhunter usa gli hash registrati da dpkg: niente falsi allarmi dopo apt upgrade; le modifiche fatte FUORI da apt restano visibili.
+# ----------------------------------------------------------------------
+UPDATE_MIRRORS=1
+MIRRORS_MODE=0
+WEB_CMD=wget
+# 23/11/2026: per i file dei pacchetti usa gli hash registrati da dpkg (niente falsi
+# allarmi dopo apt upgrade; le modifiche fatte FUORI da apt restano visibili)
+PKGMGR=DPKG

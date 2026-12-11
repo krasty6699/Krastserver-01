@@ -1,0 +1,17 @@
+# ES: Unidad base de Uptime Kuma; usuario, red y aislamiento se fijan en el drop-in hardening.conf.
+# EN: Base Uptime Kuma unit; user, network and sandboxing are set in the hardening.conf drop-in.
+# IT: Unità base di Uptime Kuma; utente, rete e sandbox sono impostati nel drop-in hardening.conf.
+# ----------------------------------------------------------------------
+[Unit]
+Description=Uptime Kuma
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/uptime-kuma
+ExecStart=/usr/bin/node server/server.js
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+# ES: Unidad que ejecuta el resumen de AIDE; la lanza el control diario al terminar.
+# EN: Unit that runs the AIDE summary; the daily check starts it when it finishes.
+# IT: Unità che esegue il riassunto di AIDE; la avvia il controllo giornaliero quando finisce.
+# ----------------------------------------------------------------------
+# 23/11/2026 - riassunto Telegram del controllo AIDE giornaliero (vedi /usr/local/sbin/aide-summary)
+[Unit]
+Description=Riassunto Telegram del controllo AIDE giornaliero
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aide-summary

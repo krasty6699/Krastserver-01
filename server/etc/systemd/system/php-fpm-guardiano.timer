@@ -1,0 +1,11 @@
+[Unit]
+Description=Guardiano di php8.5-fpm, ogni minuto
+
+[Timer]
+OnBootSec=3min
+OnActiveSec=30s
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

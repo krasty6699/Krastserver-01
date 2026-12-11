@@ -1,0 +1,7 @@
+# ES: Tareas programadas de Nextcloud (usuario web): cron cada 5 min y vistas previas después de las copias de seguridad.
+# EN: Nextcloud's scheduled jobs (web user): cron every 5 min and previews after the backups.
+# IT: Lavori pianificati di Nextcloud (utente web): cron ogni 5 min e anteprime dopo i backup.
+# ----------------------------------------------------------------------
+*/5 * * * * php -f /var/www/nextcloud/cron.php
+30 5 * * * php /var/www/nextcloud/occ preview:pre-generate >> /var/log/preview.log 2>&1
+0 6 * * * php /var/www/nextcloud/occ preview:cleanup >> /var/log/preview.log 2>&1

@@ -1,0 +1,8 @@
+# ES: Perfil local de Lynis: pruebas omitidas, cada una con su motivo.
+# EN: Local Lynis profile: skipped tests, each with its reason.
+# IT: Profilo locale di Lynis: test saltati, ognuno con la sua motivazione.
+# ----------------------------------------------------------------------
+# Profilo locale Lynis krastserver-01
+# 24/11/2026: debsums non installato di proposito: /usr/local/bin/pkg-verify-check.sh
+# fa lo stesso controllo con dpkg --verify ogni mercoledi' (riassunto su Telegram)
+skip-test=PKGS-7370

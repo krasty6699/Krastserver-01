@@ -1,0 +1,21 @@
+// ES: Regla polkit: el usuario del bot solo puede ARRANCAR las dos unidades de copia de seguridad. Nada más.
+// EN: polkit rule: the bot user can only START the two backup units. Nothing else.
+// IT: Regola polkit: l'utente del bot può solo AVVIARE le due unità di backup. Nient'altro.
+// ----------------------------------------------------------------------
+// krasty-bot: puo' SOLO avviare (start) le 2 unit di backup on-demand.
+// Nessun altro verbo (stop/restart/...) e nessun'altra unit.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        subject.user == "krasty-bot") {
+        var unit = action.lookup("unit");
+        var verb = action.lookup("verb");
+        if (verb == "start" &&
+            (unit == "krasty-backup-critico.service" ||
+             unit == "krasty-backup-completo.service")) {
+            polkit.log("krasty-bot: CONSENTITO " + verb + " " + unit);
+            return polkit.Result.YES;
+        }
+        polkit.log("krasty-bot: NEGATO " + verb + " " + unit);
+        return polkit.Result.NO;
+    }
+});

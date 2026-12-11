@@ -1,0 +1,5 @@
+# ES: Programación semanal de rkhunter (domingo 04:00).
+# EN: Weekly rkhunter schedule (Sunday 04:00).
+# IT: Programmazione settimanale di rkhunter (domenica 04:00).
+# ----------------------------------------------------------------------
+0 4 * * 0 root /usr/local/bin/rkhunter-check.sh

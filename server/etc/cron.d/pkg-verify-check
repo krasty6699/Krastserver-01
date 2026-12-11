@@ -1,0 +1,7 @@
+# ES: Programación semanal del control de integridad de los paquetes (miércoles 04:30, lejos de las copias de seguridad).
+# EN: Weekly schedule for the package integrity check (Wednesday 04:30, away from the backups).
+# IT: Programmazione settimanale del controllo di integrità dei pacchetti (mercoledì 04:30, lontano dai backup).
+# ----------------------------------------------------------------------
+# 24/11/2026: integrita' dei file dei pacchetti (dpkg --verify) con riassunto Telegram
+# Mercoledi' 04:30: nessun altro lavoro pesante (completo mar/ven 04:00, rkhunter dom 04:00)
+30 4 * * 3 root /usr/local/bin/pkg-verify-check.sh >> /var/log/pkg-verify-check.log 2>&1

@@ -1,0 +1,149 @@
+#!/bin/bash
+# ES: "Forced command" de una clave SSH de SOLO LECTURA: acepta solo verbos fijos (estado, logs, journal, ls, sha256...), nunca una shell.
+# ES: Filtra caracteres, valida rutas con realpath y una lista de permitidas, oculta secretos en la salida y registra cada petición.
+# EN: "Forced command" for a READ-ONLY SSH key: it accepts only fixed verbs (status, logs, journal, ls, sha256...), never a shell.
+# EN: It filters characters, validates paths with realpath and an allowlist, masks secrets in the output and logs every request.
+# IT: "Forced command" di una chiave SSH di SOLA LETTURA: accetta solo verbi fissi (stato, log, journal, ls, sha256...), mai una shell.
+# IT: Filtra i caratteri, valida i percorsi con realpath e una lista di quelli ammessi, maschera i segreti nell'output e registra ogni richiesta.
+# ----------------------------------------------------------------------
+# /usr/local/sbin/krasty-ro-shell — forced command della chiave SSH di SOLA LETTURA (24/11/2026)
+# Usato da /var/lib/krasty-ro/.ssh/authorized_keys:
+#   restrict,from="ADMIN_WORKSTATION_IP",command="/usr/local/sbin/krasty-ro-shell" ssh-ed25519 ...
+# sshd mette il comando richiesto dal client in $SSH_ORIGINAL_COMMAND: qui NON viene mai
+# eseguito come shell (niente eval), viene diviso in parole e confrontato con verbi fissi.
+set -uo pipefail
+set -f                                  # niente globbing (* ? [) anche per errore
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8 PAGER=cat SYSTEMD_PAGER= SYSTEMD_COLORS=0
+umask 077
+
+CMD=${SSH_ORIGINAL_COMMAND-}
+MAXOUT=400000                           # byte massimi di output per comando
+MAXFILE=1048576                         # cat: file fino a 1 MB
+# Prefissi da cui si possono LEGGERE contenuti (cat/log). ls e sha256 valgono ovunque (solo metadati/hash).
+READ_OK='^(/etc/|/usr/local/bin/|/usr/local/sbin/|/home/krasty/punto1/|/var/log/|/usr/lib/systemd/system/)'
+CHARS_OK='^[A-Za-z0-9 ._/@:=+,-]{1,400}$'
+# Nomi che non si leggono mai, anche se i permessi lo permettessero (rete di sicurezza)
+NOREAD_RE='(secret|shadow|gshadow|sudoers|\.env$|credential|cert\.pem|private|recovery|passphrase|/etc/cloudflared/.*\.json$|/etc/ssl/private|ssh_host_.*_key$|\.key$|/etc/krasty-bot/)'
+# Stessi pattern dell'hook pre-commit: se compaiono nell'output vengono mascherati
+mask() {
+  sed -E \
+    -e 's/[0-9]{8,10}:[A-Za-z0-9_-]{35}/[TOKEN-MASCHERATO]/g' \
+    -e 's/nvapi-[A-Za-z0-9_-]{20,}/[NVAPI-MASCHERATA]/g' \
+    -e 's/((PASSPHRASE|PASSWORD|TOKEN|SECRET|API_KEY)[A-Z_]*=)[^ ]+/\1[MASCHERATO]/g' \
+    -e 's#ssh://[a-z0-9]+@([a-z0-9]+)\.repo\.borgbase\.com#ssh://[MASCHERATO]@\1.repo.borgbase.com#g' \
+    -e 's/(requirepass +)[^ ]+/\1[MASCHERATO]/g' \
+    -e 's/-----BEGIN [A-Z ]*PRIVATE KEY-----.*/[CHIAVE-PRIVATA-MASCHERATA]/'
+}
+out() { "$@" 2>&1 | mask | head -c "$MAXOUT"; }
+# Per log e journal (v1.3): se l'output supera MAXOUT si tengono le righe PIÙ RECENTI (la coda),
+# non le più vecchie, e lo si dichiara. File temporaneo privato (umask 077, TMPDIR di libpam-tmpdir).
+outnew() {
+  local t; t=$(mktemp) || { echo "krasty-ro: mktemp fallito" >&2; return 1; }
+  "$@" 2>&1 | mask | tail -c "$((MAXOUT + 1))" > "$t"
+  if [ "$(stat -c %s -- "$t")" -gt "$MAXOUT" ]; then
+    echo "[krasty-ro: output oltre $MAXOUT byte: mostrate solo le righe PIÙ RECENTI]"
+    tail -c "$MAXOUT" -- "$t" | sed '1d'          # via la prima riga, tagliata a metà
+  else
+    cat -- "$t"
+  fi
+  rm -f -- "$t"
+}
+# zcat -f legge sia file normali sia .gz (log ruotati)
+tail_file() { zcat -f -- "$1" | tail -n "$2"; }
+grep_file() { zcat -f -- "$1" | grep -F -- "$2" | tail -n "$3"; }
+log() { logger -t krasty-ro -p authpriv.info -- "$*"; }
+deny() { log "NEGATO ($1) from=${SSH_CLIENT%% *} cmd=$(printf %q "$CMD" | cut -c1-300)"; echo "krasty-ro: NEGATO: $1" >&2; exit 126; }
+
+usage() {
+cat <<'EOF'
+krasty-ro: chiave di SOLA LETTURA su krastserver-01. Verbi consentiti:
+  help                       questo elenco
+  stato                      data, uptime, memoria, dischi, unità fallite, ultimi login SSH
+  failed                     systemctl --failed
+  timers                     systemctl list-timers
+  status UNITÀ               systemctl status (ultime 20 righe di log)
+  journal UNITÀ [N]          journalctl -u UNITÀ, ultime N righe (default 50, max 2000)
+  journal-range UNITÀ|all DA A   journal tra due orari (UTC): HH:MM[:SS] = oggi,
+                             oppure AAAA-MM-GGTHH:MM[:SS]. Es: journal-range all 10:25 10:33
+  journal-warn [N]           journal di sistema, priorità warning e peggio, ultime N
+  log FILE [N]               ultime N righe di un log, anche .gz (default 100, max 5000)
+  grep-log FILE TESTO [N]    righe che CONTENGONO TESTO (testo fisso, non regex; min 3 caratteri),
+                             anche .gz; ultime N corrispondenze (default 200, max 5000)
+                             Es: grep-log /var/log/apache2/other_vhosts_access.log 24/Nov/2026:10:2
+  cat FILE                   contenuto di un file (max 1 MB) in /etc, /usr/local/{bin,sbin},
+                             ~krasty/punto1, /var/log, /usr/lib/systemd/system
+  ls PERCORSO                ls -la (solo metadati, ovunque)
+  sha256 FILE [FILE...]      sha256sum (max 10 file)
+  ss                         porte in ascolto (ss -tulpn)
+  ps                         processi per CPU (primi 30)
+  apt-upgradable             pacchetti aggiornabili
+  sessions                   loginctl list-sessions
+Niente ; | & $ ` virgolette * ? ( ) < > ~ : un verbo per chiamata.
+Output oltre 400 KB: per log/journal/grep-log restano le righe più recenti (con avviso).
+krasty-ro-shell v1.3
+EOF
+}
+
+# 1) Sessione senza comando (ssh krasty-ro e basta): solo l'elenco.
+[ -z "$CMD" ] && { log "help (sessione senza comando) from=${SSH_CLIENT%% *}"; usage; exit 0; }
+
+# 2) Filtro dei caratteri: solo lettere, cifre, spazio e . _ / @ : = + , -
+LC_ALL=C
+[[ $CMD =~ $CHARS_OK ]] || deny "caratteri non ammessi"
+read -r -a A <<< "$CMD"
+[ "${#A[@]}" -le 12 ] || deny "troppi argomenti"
+VERB=${A[0]}
+log "richiesta from=${SSH_CLIENT%% *} cmd=$CMD"
+
+unit_ok()  { [[ $1 =~ ^[A-Za-z0-9@._:-]{1,100}$ && $1 != -* ]] || deny "nome unità non valido: $1"; }
+num_ok()   { [[ $1 =~ ^[0-9]{1,4}$ ]] && [ "$1" -ge 1 ] && [ "$1" -le "$2" ] || deny "numero non valido (1-$2): $1"; }
+path_any() { [[ $1 == /* ]] || deny "serve un percorso assoluto"; realpath -e -- "$1" 2>/dev/null || deny "percorso inesistente o non accessibile: $1"; }
+path_read() {
+  local p; p=$(path_any "$1") || exit 126
+  [[ $p =~ $READ_OK ]] || deny "lettura fuori dalle cartelle ammesse: $p"
+  shopt -s nocasematch; [[ $p =~ $NOREAD_RE ]] && deny "nome da segreto: $p"; shopt -u nocasematch
+  [ -f "$p" ] || deny "non è un file regolare: $p"
+  printf '%s' "$p"
+}
+nargs() { [ "$(( ${#A[@]} - 1 ))" -ge "$1" ] && [ "$(( ${#A[@]} - 1 ))" -le "$2" ] || deny "numero di argomenti errato per $VERB"; }
+# Orario per journalctl: HH:MM[:SS] oppure AAAA-MM-GGTHH:MM[:SS] (la T diventa spazio)
+time_ok() {
+  [[ $1 =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2}T)?[0-9]{2}:[0-9]{2}(:[0-9]{2})?$ ]] || deny "orario non valido: $1 (HH:MM oppure AAAA-MM-GGTHH:MM)"
+  printf '%s' "${1/T/ }"
+}
+
+case "$VERB" in
+  help)    usage ;;
+  stato)   nargs 0 0
+           out date -u; out uptime; echo; out free -h; echo; out df -h -x tmpfs -x devtmpfs -x squashfs -x efivarfs
+           echo; echo "== unità fallite"; out systemctl --failed --no-legend --plain
+           echo "== ultimi login SSH"; out journalctl -u ssh -g '^Accepted publickey' -n 5 --no-pager -o short-iso ;;
+  failed)  nargs 0 0; out systemctl --failed --no-pager --plain ;;
+  timers)  nargs 0 0; out systemctl list-timers --all --no-pager ;;
+  status)  nargs 1 1; unit_ok "${A[1]}"; out systemctl status --no-pager -n 20 -- "${A[1]}" ;;
+  journal) nargs 1 2; unit_ok "${A[1]}"; N=${A[2]:-50}; num_ok "$N" 2000
+           outnew journalctl -u "${A[1]}" -n "$N" --no-pager -o short-iso ;;
+  journal-range) nargs 3 3; S=$(time_ok "${A[2]}") || exit 126; U=$(time_ok "${A[3]}") || exit 126
+           if [ "${A[1]}" = all ]; then
+             outnew journalctl --since "$S" --until "$U" --no-pager -o short-iso
+           else
+             unit_ok "${A[1]}"; outnew journalctl -u "${A[1]}" --since "$S" --until "$U" --no-pager -o short-iso
+           fi ;;
+  journal-warn) nargs 0 1; N=${A[1]:-50}; num_ok "$N" 2000; outnew journalctl -p warning -n "$N" --no-pager -o short-iso ;;
+  log)     nargs 1 2; P=$(path_read "${A[1]}") || exit 126; N=${A[2]:-100}; num_ok "$N" 5000
+           outnew tail_file "$P" "$N" ;;
+  grep-log) nargs 2 3; P=$(path_read "${A[1]}") || exit 126; T=${A[2]}; N=${A[3]:-200}; num_ok "$N" 5000
+           [ "${#T}" -ge 3 ] || deny "testo da cercare troppo corto (min 3 caratteri)"
+           outnew grep_file "$P" "$T" "$N" ;;
+  cat)     nargs 1 1; P=$(path_read "${A[1]}") || exit 126
+           [ "$(stat -c %s -- "$P")" -le "$MAXFILE" ] || deny "file più grande di 1 MB: usa log FILE N"
+           out cat -- "$P" ;;
+  ls)      nargs 1 1; P=$(path_any "${A[1]}") || exit 126; out ls -la --time-style=long-iso -- "$P" ;;
+  sha256)  nargs 1 10; for f in "${A[@]:1}"; do P=$(path_any "$f") || exit 126; out sha256sum -- "$P"; done ;;
+  ss)      nargs 0 0; out ss -tulpn ;;
+  ps)      nargs 0 0; out ps -eo pid,user,%cpu,%mem,etime,comm --sort=-%cpu | head -31 ;;
+  apt-upgradable) nargs 0 0; out apt list --upgradable ;;
+  sessions) nargs 0 0; out loginctl list-sessions --no-pager ;;
+  *)       deny "verbo sconosciuto: $VERB" ;;
+esac
+exit 0

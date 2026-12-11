@@ -1,0 +1,6 @@
+Name: Avviso Telegram per l'account di emergenza BREAKGLASS_USER (krastserver-01)
+Default: yes
+Priority: 0
+Session-Type: Additional
+Session:
+	optional	pam_exec.so quiet seteuid type=open_session /usr/local/sbin/breakglass-alert.sh

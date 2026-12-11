@@ -1,0 +1,25 @@
+# ES: Ejecuta el control de luz y batería, con sandbox: solo escribe su estado y el log de envíos fallidos.
+# EN: Runs the power and battery check, sandboxed: it only writes its state and the failed-send log.
+# IT: Esegue il controllo di corrente e batteria, in sandbox: scrive solo il suo stato e il log degli invii falliti.
+# ----------------------------------------------------------------------
+[Unit]
+Description=Avvisi Telegram su corrente e batteria (krastserver-01)
+Documentation=file:///usr/local/sbin/krasty-power-alert.sh
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/krasty-power-alert.sh
+# stato e coda dei messaggi in /var/lib/krasty-power (700)
+StateDirectory=krasty-power
+StateDirectoryMode=0700
+# sandbox: legge il sistema, scrive solo lo stato e il log degli invii falliti di notify-telegram.sh
+ProtectSystem=strict
+ReadWritePaths=/var/log
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+LockPersonality=true
+TimeoutStartSec=90

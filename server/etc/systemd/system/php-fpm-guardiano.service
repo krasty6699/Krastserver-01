@@ -1,0 +1,9 @@
+[Unit]
+Description=Guardiano di php8.5-fpm: se Nextcloud resta bloccato 2 minuti, diagnosi (perf) + restart + Telegram
+Documentation=file:/usr/local/sbin/php-fpm-guardiano.sh
+After=php8.5-fpm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/php-fpm-guardiano.sh
+TimeoutStartSec=120

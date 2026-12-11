@@ -1,0 +1,14 @@
+# ES: Control de luz y batería cada minuto.
+# EN: Power and battery check every minute.
+# IT: Controllo di corrente e batteria ogni minuto.
+# ----------------------------------------------------------------------
+[Unit]
+Description=Controllo di corrente e batteria ogni minuto (krastserver-01)
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

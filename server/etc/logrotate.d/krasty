@@ -1,0 +1,25 @@
+# ES: Rotación de los logs propios por tamaño (1 MB, 6 copias), para que el bot siga leyendo la última copia de seguridad.
+# EN: Size-based rotation of the custom logs (1 MB, 6 copies), so the bot can still read the last backup result.
+# IT: Rotazione dei log propri per dimensione (1 MB, 6 copie), così il bot continua a leggere l'esito dell'ultimo backup.
+# ----------------------------------------------------------------------
+# 23/11/2026 - log custom di krastserver-01 (vedi krastserver-docs/CLAUDE.md)
+# Log lenti: si ruotano a 1 MB (non a calendario). Cosi' la coda letta da /stato del
+# bot (borg-critico.log) non si svuota ogni primo del mese.
+# Permessi 0644: krasty-bot (non nel gruppo adm) deve poterli leggere.
+# Gli script li aprono in append a ogni esecuzione -> 'create' basta, niente copytruncate.
+/var/log/borg-critico.log
+/var/log/borg-completo.log
+/var/log/borg-notify-fail.log
+/var/log/restore-test-cron.log
+/var/log/krasty-watchdog.log
+{
+    # /var/log e' scrivibile dal gruppo syslog: logrotate vuole sapere con che identita' lavorare
+    su root root
+    size 1M
+    rotate 6
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0644 root root
+}

@@ -1,0 +1,8 @@
+# ES: apport desactivado: con él activo, fs.suid_dumpable volvía a 2 al arrancar.
+# EN: apport disabled: while active, it reset fs.suid_dumpable to 2 at boot.
+# IT: apport disattivato: quando era attivo, rimetteva fs.suid_dumpable a 2 all'avvio.
+# ----------------------------------------------------------------------
+# set this to 0 to disable apport, or to 1 to enable it
+# you can temporarily override this with
+# sudo service apport start force_start=1
+enabled=0

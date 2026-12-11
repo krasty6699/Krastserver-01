@@ -1,0 +1,59 @@
+#!/bin/bash
+# ES: Aprueba la nueva línea base de AIDE SOLO después de que una persona lea el informe (hace falta una confirmación explícita).
+# ES: Nunca automático: un cambio de un atacante entraría en la línea base esa misma noche. La huella sha256 se envía fuera del servidor (Telegram).
+# EN: Approves the new AIDE baseline ONLY after a human has read the report (explicit confirmation required).
+# EN: Never automatic: an attacker's change would enter the baseline that same night. The sha256 fingerprint is sent off the server (Telegram).
+# IT: Approva la nuova baseline di AIDE SOLO dopo che una persona ha letto il report (serve una conferma esplicita).
+# IT: Mai automatico: una modifica di un attaccante entrerebbe nella baseline la notte stessa. L'impronta sha256 va fuori dal server (Telegram).
+# ----------------------------------------------------------------------
+# =====================================================================
+# aide-accept (krastserver-01, 23/11/2026)
+# Promuove /var/lib/aide/aide.db.new a nuova baseline DOPO che un umano ha letto il report.
+# Uso (root):  aide-accept
+#
+# Perche' a mano e non COPYNEWDB=yes: se l'approvazione fosse automatica, una modifica
+# fatta da un attaccante entrerebbe nella baseline la notte stessa e sparirebbe dai report.
+# L'impronta (sha256) del database approvato viene mandata su Telegram: una copia FUORI dal
+# server, per accorgersi se qualcuno sostituisse il database di nascosto.
+# =====================================================================
+set -euo pipefail
+set +H
+
+DIR=/var/lib/aide
+DB=$DIR/aide.db
+NEW=$DIR/aide.db.new
+LOG=/var/log/aide/krasty-accept.log
+NOTIFY=/usr/local/bin/notify-telegram.sh
+KEEP=3     # quante baseline precedenti conservare
+
+[ "$(id -u)" -eq 0 ] || { echo "ERRORE: serve root"; exit 1; }
+if pgrep -x aide >/dev/null; then echo "ERRORE: aide e' in esecuzione, aspetta che finisca"; exit 1; fi
+[ -s "$NEW" ] || { echo "ERRORE: $NEW mancante o vuoto"; exit 1; }
+[ "$NEW" -nt "$DB" ] || { echo "ERRORE: $NEW non e' piu' recente di $DB (niente da approvare)"; exit 1; }
+gzip -t "$NEW" || { echo "ERRORE: $NEW corrotto (gzip -t)"; exit 1; }
+
+echo "Baseline attuale : $(stat -c '%y  %s byte' "$DB" | cut -c1-19,36-)"
+echo "Nuovo database   : $(stat -c '%y  %s byte' "$NEW" | cut -c1-19,36-)"
+echo "Voci nel nuovo db: $(zcat "$NEW" | grep -c '^/' || true)"
+echo
+echo "Approvare significa: 'tutte le differenze del report sono legittime'."
+read -rp "Hai letto il report e confermi? Scrivi APPROVO: " ANS
+[ "$ANS" = "APPROVO" ] || { echo "Nessuna modifica (risposta: '$ANS')."; exit 1; }
+
+TS=$(date +%Y%m%d-%H%M%S)
+cp -p "$DB" "$DB.$TS"
+cp "$NEW" "$DB.tmp.$TS"
+chown root:root "$DB.tmp.$TS"; chmod 600 "$DB.tmp.$TS"
+mv -f "$DB.tmp.$TS" "$DB"            # sostituzione atomica
+
+# Tiene solo le ultime $KEEP baseline precedenti (aide.db.AAAAMMGG-hhmmss)
+ls -1t "$DIR"/aide.db.[0-9]* 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -f --
+
+SHA=$(sha256sum "$DB" | cut -d' ' -f1)
+echo "$(date '+%F %T') APPROVATA baseline sha256=$SHA (da ${SUDO_USER:-root})" >> "$LOG"
+echo "Nuova baseline approvata. sha256 = $SHA"
+ls -l "$DIR"/aide.db*
+"$NOTIFY" "🛡️ <b>AIDE: nueva baseline aprobada</b> en krastserver-01
+🕒 $(date '+%Y-%m-%d %H:%M')
+sha256: <code>${SHA:0:16}…${SHA: -8}</code>
+Si no has sido tú, alguien tiene acceso root." >/dev/null && echo "Impronta inviata su Telegram." || echo "WARN: notifica Telegram fallita"

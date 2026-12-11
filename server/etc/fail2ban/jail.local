@@ -1,0 +1,35 @@
+# ES: Fail2Ban: jails de SSH (24 h), Nextcloud y recidive (1 semana), con aviso por Telegram. Las IP de la LAN no se banean nunca.
+# EN: Fail2Ban: SSH (24 h), Nextcloud and recidive (1 week) jails, with Telegram alerts. LAN IPs are never banned.
+# IT: Fail2Ban: jail di SSH (24 h), Nextcloud e recidive (1 settimana), con avviso su Telegram. Gli IP della LAN non vengono mai bannati.
+# ----------------------------------------------------------------------
+[DEFAULT]
+action = %(action_)s
+         telegram
+
+banaction = iptables-multiport
+bantime = 1h
+findtime = 10m
+maxretry = 5
+
+# NON bannare mai questi IP
+ignoreip = 127.0.0.1/8 ::1 LAN_SUBNET
+
+[sshd]
+enabled = true
+port = SSH_PORT
+maxretry = 3
+bantime = 24h
+
+[nextcloud]
+enabled = true
+port = http,https
+maxretry = 5
+bantime = 1h
+
+[recidive]
+enabled = true
+logpath = /var/log/fail2ban.log
+banaction = iptables-allports
+bantime = 1w
+findtime = 1d
+maxretry = 3

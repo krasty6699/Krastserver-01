@@ -1,0 +1,247 @@
+/* ============================================================
+   nextkrasty — "Bitácora" (25/11/2026)
+   La pagina come un registro di operazioni: il pezzo memorabile è la
+   bitácora dei casi reali; tutto il resto è sobrio.
+   - 26/11: palette del portfolio originale (nero, titoli bianchi, arancione
+     #f66100 con l'alone in alto, verde/giallo/rosso da terminale), scelta dell'utente.
+   - Arancione: logo, pulsante principale, link, segni della bitácora e prove.
+   - Mono SOLO per ciò che è davvero un log (date, stato, comandi).
+   - Niente stili inline: la CSP li blocca (style-src 'self').
+   ============================================================ */
+
+@font-face { font-family: 'Atkinson Next'; src: url('fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson Next'; src: url('fonts/atkinson-hyperlegible-next-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Atkinson Mono'; src: url('fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Orbitron'; src: url('fonts/orbitron-900.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+
+:root {
+  --pizarra: #000;      /* sfondo (come l'originale) */
+  --grafito: #222;      /* linee, superfici */
+  --tiza:    #e6e6e6;   /* testo */
+  --titulo:  #fff;      /* titoli */
+  --niebla:  #8c8c8c;   /* testo secondario (contrasto 6,0:1 sul nero) */
+  --naranja: #f66100;   /* accento */
+  --naranja-2: #ffa366; /* accento al passaggio del mouse */
+  --linea: rgba(246, 97, 0, .55); /* righe di separazione (26/11: arancione, scelta dell'utente) */
+  --vivo:    #27c93f;   /* "en línea" */
+  --aviso:   #ffbd2e;
+  --fallo:   #ff5f56;
+  --texto: 'Atkinson Next', system-ui, sans-serif;
+  --log:   'Atkinson Mono', ui-monospace, monospace;
+  --col: 46rem;         /* colonna: ~70 caratteri di testo */
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: radial-gradient(900px 420px at 50% -120px, rgba(246, 97, 0, .13), transparent 70%) no-repeat;
+  background-color: var(--pizarra);
+  color: var(--tiza);
+  font: 400 1.0625rem/1.6 var(--texto);
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: var(--naranja); text-underline-offset: .2em; }
+a:hover { color: var(--naranja-2); }
+:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; border-radius: 2px; }
+
+.skip { position: absolute; left: -999px; top: .5rem; background: var(--tiza); color: var(--pizarra); padding: .5rem .8rem; }
+.skip:focus { left: .5rem; z-index: 10; }
+
+/* ---------- barra in alto ---------- */
+.topbar {
+  max-width: var(--col); margin: 0 auto; padding: 1.25rem 1.25rem 0;
+  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+}
+.brand { font: 900 1.5rem/1 'Orbitron', var(--texto); color: var(--naranja); text-decoration: none; }
+.brand span { color: var(--tiza); }
+.nav { display: flex; gap: 1.1rem; flex-wrap: wrap; flex: 1; }
+.nav a { color: var(--niebla); text-decoration: none; }
+.nav a:hover { color: var(--tiza); }
+.lang { display: flex; gap: .25rem; }
+.lang button {
+  font: 400 .9rem/1 var(--texto); color: var(--niebla); background: none;
+  border: 1px solid transparent; border-radius: 4px; padding: .35rem .5rem; cursor: pointer; min-height: 2rem;
+}
+.lang button[aria-pressed="true"] { color: var(--titulo); border-color: var(--naranja); }
+
+/* ---------- colonna e sezioni ---------- */
+main { max-width: var(--col); margin: 0 auto; padding: 0 1.25rem; }
+section { padding: 3.5rem 0 0; }
+h1, h2, h3 { font-weight: 700; line-height: 1.2; margin: 0; color: var(--naranja); }
+h2 { font-size: 1.6rem; margin-bottom: .6rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0 0 .8rem; }
+.intro { color: var(--niebla); max-width: 38rem; }
+.note { color: var(--niebla); font-size: .9rem; }
+.muted { color: var(--niebla); }
+
+/* ---------- hero ---------- */
+.hero { padding-top: 4rem; }
+.hero h1 { font-size: clamp(1.9rem, 4.2vw, 2.6rem); max-width: 22ch; letter-spacing: -.01em; margin-bottom: 1rem; }
+.lead { font-size: 1.15rem; max-width: 34rem; color: var(--tiza); margin-bottom: 1.6rem; }
+
+/* ---------- pagina di ringraziamento (thanks.html) ---------- */
+.thanks-page .lang { margin-left: auto; }
+.thanks-wrap { padding-top: 4rem; padding-bottom: 4rem; }
+.thanks-card h1 { font-size: clamp(1.9rem, 4.2vw, 2.6rem); letter-spacing: -.01em; margin-bottom: 1rem; }
+.thanks-card p { max-width: 34rem; margin: 0 0 .8rem; }
+.thanks-card .btn { margin-top: 1rem; }
+.cta { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: .6rem 1.1rem;
+  border: 1px solid var(--niebla); border-radius: 6px; color: var(--tiza);
+  font: 700 1rem/1.2 var(--texto); text-decoration: none; background: none; cursor: pointer;
+}
+.btn:hover { border-color: var(--naranja); color: var(--titulo); }
+.btn-primary { background: var(--naranja); color: #000; border-color: var(--naranja); }
+.btn-primary:hover { background: var(--naranja-2); border-color: var(--naranja-2); color: #000; }
+
+/* ---------- stato in diretta: una riga di registro ---------- */
+.estado h2 { font-size: 1.15rem; }
+.estado-datos {
+  display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: .4rem 2.25rem;
+  margin: .5rem 0 .6rem; padding: .9rem 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea);
+}
+.estado-datos div { min-width: 0; }
+.estado-datos dt { color: var(--niebla); font-size: .85rem; }
+.estado-datos dd { margin: 0; font: 400 1rem/1.4 var(--log); }
+.status-extra { color: var(--niebla); font: 400 .85rem/1.4 var(--log); }
+.status-time { display: block; font-family: var(--log); color: var(--tiza); }
+.status-time::first-letter { text-transform: uppercase; }
+.online-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--vivo); margin-right: .4rem; vertical-align: .08em; }
+.is-good   { color: var(--vivo); }
+.is-warn   { color: var(--aviso); }
+.is-bad    { color: var(--fallo); }
+.is-accent { color: var(--naranja); }
+.is-muted  { color: var(--niebla); }
+
+/* ---------- LA BITÁCORA: l'unico elemento audace ---------- */
+.bitacora { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.bitacora li {
+  display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.5rem;
+  padding-bottom: 2rem;
+}
+.bitacora time {
+  font: 400 .9rem/1.6 var(--log); color: var(--niebla); text-align: right; padding-top: .1rem;
+}
+.entrada { border-left: 2px solid var(--linea); padding-left: 1.5rem; position: relative; }
+.entrada::before {                       /* il segno sulla riga del registro */
+  content: ""; position: absolute; left: -.42rem; top: .45rem;
+  width: .7rem; height: .7rem; border-radius: 50%; background: var(--pizarra); border: 2px solid var(--naranja); box-shadow: 0 0 8px rgba(246, 97, 0, .5);
+}
+.entrada h3 { margin-bottom: .45rem; font-size: 1.25rem; }
+.entrada p { max-width: 34rem; }
+.prueba { color: var(--tiza); padding-left: 1.3rem; position: relative; }
+.prueba::before { content: "✓"; position: absolute; left: 0; color: var(--naranja); font-weight: 700; }
+
+/* ---------- metodo: una vera sequenza, quindi numerata ---------- */
+.metodo { margin: 1rem 0 1.25rem; padding-left: 1.6rem; max-width: 38rem; }
+.metodo li { padding-left: .3rem; margin-bottom: .55rem; }
+.metodo li::marker { font-family: var(--log); color: var(--naranja); }
+
+/* ---------- prove: affermazione + come verificarla ---------- */
+.pruebas { margin: 1.25rem 0 0; }
+.pruebas div { display: grid; grid-template-columns: 12rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-top: 1px solid var(--linea); }
+.pruebas dt { font-weight: 700; }
+.pruebas dd { margin: 0; }
+.pruebas dd p { margin-bottom: .5rem; }
+.links a { margin-right: 1rem; }
+.cmd-line { margin: .25rem 0 .5rem; }
+.cmd-line code { font-family: var(--log); font-size: .9rem; color: var(--titulo); background: #0f0f0f; border: 1px solid var(--grafito); border-radius: 4px; padding: .15rem .45rem; overflow-wrap: anywhere; }
+
+/* ---------- architettura: tre percorsi, senza scatole ---------- */
+.arch { display: grid; gap: 1.4rem; margin-top: 1.25rem; }
+.lane h3 { font-size: 1rem; color: var(--niebla); font-weight: 400; margin-bottom: .45rem; }
+.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 0; }
+.flow li { display: flex; flex-direction: column; padding-right: 1.9rem; position: relative; }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; right: .6rem; top: 0; color: var(--niebla); }
+.flow b { font-weight: 700; }
+.flow small { color: var(--niebla); font-size: .85rem; }
+.flow .srv b { color: var(--tiza); text-decoration: underline 2px var(--naranja); text-underline-offset: .25em; }
+
+/* ---------- stack: un elenco, non 16 schede ---------- */
+.stack { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; margin: 1rem 0 0; }
+.stack div { padding: .5rem 0; border-top: 1px solid var(--linea); }
+.stack dt { font-weight: 700; }
+.stack dd { margin: 0; color: var(--niebla); font-size: .95rem; }
+
+/* ---------- catture ---------- */
+.capturas { display: grid; gap: 1.75rem; margin-top: 1.25rem; }
+.capturas figure { margin: 0; }
+.capturas img { display: block; width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--grafito); }
+.capturas figcaption { color: var(--niebla); font-size: .95rem; margin-top: .5rem; max-width: 38rem; }
+.capturas figcaption b { color: var(--tiza); }
+
+/* ---------- elenco semplice ---------- */
+.lista { padding-left: 1.2rem; max-width: 38rem; }
+.lista li { margin-bottom: .4rem; }
+
+/* ---------- terminale ---------- */
+.term { background: #0a0a0a; border: 1px solid var(--grafito); border-radius: 6px; margin-top: 1rem; }
+.term-body { padding: .9rem 1rem; font: 400 .9rem/1.55 var(--log); max-height: 22rem; overflow-y: auto; }
+.term-output { white-space: pre-wrap; word-break: break-word; }
+.term-input-line { display: flex; gap: .5rem; align-items: center; }
+.prompt { color: var(--vivo); white-space: nowrap; }
+.cmd { color: var(--tiza); }
+.term-input { flex: 1; min-width: 0; background: none; border: 0; color: var(--tiza); font: 400 1rem/1.5 var(--log); }
+.term-input:focus { outline: none; }
+.term:focus-within { outline: 2px solid var(--naranja); outline-offset: 3px; }
+.hint-line { color: var(--niebla); font-size: .9rem; margin-top: .7rem; }
+.hint-line code { font-family: var(--log); color: var(--tiza); margin-right: .35rem; }
+
+/* ---------- chat ---------- */
+.chat { border: 1px solid var(--grafito); border-radius: 6px; margin-top: 1rem; }
+.chat-body { padding: 1rem; max-height: 22rem; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; }
+.msg { max-width: 85%; padding: .55rem .8rem; border-radius: 6px; line-height: 1.45; }
+.msg.bot { background: var(--grafito); align-self: flex-start; }
+.msg.user { border: 1px solid var(--niebla); align-self: flex-end; }
+.chat-input-line { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid var(--grafito); }
+.chat-input-line input { flex: 1; min-width: 0; }
+.chat-input-line button { font: 700 1rem/1 var(--texto); padding: 0 1rem; min-height: 2.75rem; border-radius: 6px; border: 1px solid var(--niebla); background: none; color: var(--tiza); cursor: pointer; }
+
+/* ---------- modulo di contatto ---------- */
+.form { display: grid; gap: .9rem; max-width: 32rem; margin-top: 1rem; }
+.form label { display: grid; gap: .3rem; color: var(--niebla); font-size: .95rem; }
+input, textarea {
+  font: 400 1rem/1.4 var(--texto);     /* 16px: niente zoom automatico su iOS */
+  color: var(--tiza); background: #0f0f0f; border: 1px solid var(--grafito); border-radius: 6px; padding: .65rem .75rem;
+}
+textarea { min-height: 8rem; resize: vertical; }
+.form .btn { justify-self: start; }
+.hp { position: absolute; left: -9999px; }
+
+/* ---------- piè di pagina ---------- */
+.footer {
+  max-width: var(--col); margin: 4rem auto 0; padding: 1.5rem 1.25rem 2.5rem;
+  border-top: 1px solid var(--linea); color: var(--niebla); font-size: .9rem;
+  display: flex; flex-wrap: wrap; gap: .3rem 1.5rem;
+}
+
+/* ---------- telefono ---------- */
+@media (max-width: 640px) {
+  .nav { order: 3; flex-basis: 100%; gap: .9rem; }
+  .hero { padding-top: 2.75rem; }
+  .estado-datos { grid-template-columns: 1fr 1fr; gap: .8rem 1.5rem; }
+  .bitacora li { grid-template-columns: 1fr; gap: .3rem; }
+  .bitacora time { text-align: left; padding-left: 1.7rem; }
+  .pruebas div { grid-template-columns: 1fr; gap: .3rem; }
+  .stack { grid-template-columns: 1fr; }
+  /* schema in colonna: un passaggio per riga, freccia verso il basso */
+  .flow { flex-direction: column; align-items: flex-start; gap: 0; }
+  .flow li { padding: 0 0 1.5rem; }
+  .flow li:last-child { padding-bottom: 0; }
+  .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 0; top: auto; bottom: .2rem; color: var(--naranja); line-height: 1; }
+}
+/* telefoni e touch: bersagli da almeno 44x44 px (anche se il browser non dichiara pointer:coarse) */
+@media (pointer: coarse), (max-width: 640px) {
+  .nav { gap: .25rem .9rem; }
+  .nav a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
+  .brand { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
+  .lang button { min-height: 2.75rem; min-width: 2.75rem; }
+  .skip:focus { min-height: 2.75rem; }
+}
